@@ -30,6 +30,8 @@ Minimum `.env` for local development: `PG_*`, `JWT_SECRET`, `JWT_REFRESH_SECRET`
 | `npm run migrate:baseline` | **Existing databases only, once:** mark the baseline migration as applied without running it |
 | `npm run preflight` | Read-only deploy checks against the configured database and settings (exits 1 on a blocking problem) |
 | `npm run format` | Prettier |
+| `npm run seed:base -- --db drdipti_seed [--recreate] [--no-demo]` | Creates + migrates a separate demo database and fills it from scratch: practice, 3 clinics with hours, staff, 60 patients, 90 days of appointments + treatments, 2 weeks of upcoming appointments, then every module via `seed:demo`. Refuses a database that already has patients. Logins: `admin`/`Admin@123`, `drananya`/`Doctor@123`, `frontdesk1`/`Staff@123`, `demopatient`/`Patient@123` |
+| `npm run seed:demo [-- --reset]` | Module demo data (chairs, accounts, inventory, labs, leads, WhatsApp, email, patient messages, clinical records) on top of an existing practice |
 
 ## Database migrations
 

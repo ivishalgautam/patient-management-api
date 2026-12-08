@@ -182,11 +182,18 @@ export async function createPatient(app, token, overrides = {}) {
 }
 
 // Next date (YYYY-MM-DD) that is not a Sunday (day 0 is the slot day off).
+// The nth working day (Monday–Saturday) from today, as a local YYYY-MM-DD.
+// Counting working days rather than calendar days keeps distinct offsets on
+// distinct dates: pushing a Sunday to Monday used to make (12) and (13)
+// collide whenever day +12 was a Sunday.
 export function nextWorkingDate(daysAhead = 2) {
   const d = new Date();
-  d.setDate(d.getDate() + daysAhead);
-  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
+  for (let n = 0; n < daysAhead; ) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0) n++;
+  }
+  const pad = (v) => String(v).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 // Builds a multipart/form-data payload for app.inject.

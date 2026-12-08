@@ -133,7 +133,7 @@ async function main() {
       `DELETE FROM chairs WHERE practice_id = $1 AND name LIKE 'Chair %'`,
       `DELETE FROM blocked_slots WHERE practice_id = $1 AND date > CURRENT_DATE`,
     ]) {
-      await client.query(sql, [P]);
+      await client.query(sql, sql.includes("$1") ? [P] : []);
     }
     await resetTreatmentRecords(client);
   }
@@ -149,11 +149,9 @@ async function main() {
       WHERE t.practice_id = $1 ORDER BY t.created_at DESC LIMIT 20`,
     [P],
   );
-  const services = await q(`SELECT id, name FROM services ORDER BY name LIMIT 30`);
   const categories = Object.fromEntries((await q(`SELECT id, name FROM expense_categories WHERE practice_id = $1`, [P])).map((c) => [c.name, c.id]));
   const [pipeline] = await q(`SELECT id FROM pipelines WHERE practice_id = $1 ORDER BY is_default DESC LIMIT 1`, [P]);
   const stages = await q(`SELECT id, name, stage_type FROM pipeline_stages WHERE pipeline_id = $1 AND archived_at IS NULL ORDER BY position`, [pipeline.id]);
-  const openStages = stages.filter((s) => s.stage_type === "open");
   const wonStage = stages.find((s) => s.stage_type === "won");
   const lostStage = stages.find((s) => s.stage_type === "lost");
   const customFields = await q(`SELECT id, key, field_type, options FROM custom_fields WHERE practice_id = $1 AND archived_at IS NULL`, [P]);
