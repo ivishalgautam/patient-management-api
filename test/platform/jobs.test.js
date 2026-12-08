@@ -1,6 +1,6 @@
 import { beforeAll, afterAll, describe, it, expect, vi } from "vitest";
 import { buildTestApp } from "../setup/app.js";
-import { resetDb } from "../setup/db.js";
+import { resetDb, query } from "../setup/db.js";
 import { setupPractice, api } from "../setup/factories.js";
 import { waflyRequest } from "../setup/env.js";
 import { enqueue, getBoss, QUEUES } from "../../app/jobs/queue.js";
@@ -44,6 +44,29 @@ describe("failed jobs", () => {
       const job = await getBoss().getJobById(QUEUES.WHATSAPP_SEND, id);
       expect(job.state).toBe("completed");
     }, { timeout: 15000, interval: 300 });
+  });
+
+  it("keeps listing and retrying a failed job after pg-boss archives it", async () => {
+    const practiceId = await practiceOf(A);
+    const id = await failedJob(practiceId);
+    // What pg-boss maintenance does after the archive interval.
+    await query(`INSERT INTO pgboss.archive SELECT j.*, now() FROM pgboss.job j WHERE j.id = :id`, { id });
+    await query(`DELETE FROM pgboss.job WHERE id = :id`, { id });
+
+    const list = await api(app, A.doctor.token).get("/v1/jobs/failed");
+    expect(list.json().data.map((j) => j.id)).toContain(id);
+    expect((await api(app, B.doctor.token).post(`/v1/jobs/${id}/retry`)).statusCode).toBe(404);
+
+    const retry = await api(app, A.doctor.token).post(`/v1/jobs/${id}/retry`);
+    expect(retry.statusCode).toBe(200);
+    const newId = retry.json().data.id;
+    expect(newId).not.toBe(id);
+    await vi.waitFor(async () => {
+      const job = await getBoss().getJobById(QUEUES.WHATSAPP_SEND, newId);
+      expect(job.state).toBe("completed");
+    }, { timeout: 15000, interval: 300 });
+    const after = await api(app, A.doctor.token).get("/v1/jobs/failed");
+    expect(after.json().data.map((j) => j.id)).not.toContain(id);
   });
 
   it("does not show or retry another practice's jobs", async () => {

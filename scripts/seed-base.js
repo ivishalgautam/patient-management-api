@@ -237,6 +237,8 @@ async function main() {
       const at = dayOffset(i >= 50 ? -intR(0, 30) : -intR(31, 365));
       await q(`UPDATE patients SET created_at = :at WHERE id = :id`, { at, id: p.id });
       await q(`UPDATE users SET created_at = :at WHERE id = :id`, { at, id: p.userId });
+      // "New patients today" counts clinic mappings, so date them too.
+      await q(`UPDATE clinic_patient_mappings SET created_at = :at, updated_at = :at WHERE patient_id = :id`, { at, id: p.id });
     }
     console.log(`  ${patients.length} patients`);
 

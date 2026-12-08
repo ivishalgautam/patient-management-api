@@ -308,6 +308,9 @@ const getById = async (req, id) => {
   let query = `
   SELECT 
       trmnt.id as treatment_id,
+      -- The apps show these (status chip, "Started" date, Close treatment and
+      -- Open patient actions); without them every one rendered blank.
+      trmnt.status, trmnt.created_at, trmnt.patient_id, trmnt.clinic_id, trmnt.service_id,
       SUM(tp.total_cost)::integer as cost,
       usr.id as user_id, usr.fullname, usr.avatar, 
       CONCAT('+', usr.country_code, ' ', usr.mobile_number) as mobile_number,
@@ -349,23 +352,25 @@ const getPatientDetailsByPatientAndClinicId = async (patientId, clinicId) => {
     usr.id AS user_id, usr.fullname, usr.avatar, 
     CONCAT('+', usr.country_code, ' ', usr.mobile_number) AS mobile_number,
     pt.emergency_contact
-  FROM 
-    ${constants.models.TREATMENT_TABLE} trmnt
-  LEFT JOIN 
-    ${constants.models.PATIENT_TABLE} pt ON pt.id = trmnt.patient_id
-  LEFT JOIN 
-    (SELECT treatment_id, SUM(amount_paid + COALESCE(advance_used, 0))::integer AS amount_paid_sum 
-    FROM ${constants.models.PAYMENT_TABLE} 
-    GROUP BY treatment_id) pmnt ON pmnt.treatment_id = trmnt.id
-  LEFT JOIN 
-    (SELECT treatment_id, SUM(total_cost)::integer AS total_cost_sum 
-    FROM ${constants.models.TREATMENT_PLAN_TABLE} 
-    GROUP BY treatment_id) tp ON tp.treatment_id = trmnt.id
-  LEFT JOIN 
+  FROM
+    ${constants.models.PATIENT_TABLE} pt
+  JOIN
     ${constants.models.USER_TABLE} usr ON usr.id = pt.user_id
-  WHERE 
-    trmnt.patient_id = :patientId AND trmnt.clinic_id = :clinicId
-  GROUP BY 
+  -- Start from the patient so one with no treatment at this clinic yet still
+  -- gets name/phone back (with zero cost and balance) instead of null.
+  LEFT JOIN
+    ${constants.models.TREATMENT_TABLE} trmnt ON trmnt.patient_id = pt.id AND trmnt.clinic_id = :clinicId
+  LEFT JOIN
+    (SELECT treatment_id, SUM(amount_paid + COALESCE(advance_used, 0))::integer AS amount_paid_sum
+    FROM ${constants.models.PAYMENT_TABLE}
+    GROUP BY treatment_id) pmnt ON pmnt.treatment_id = trmnt.id
+  LEFT JOIN
+    (SELECT treatment_id, SUM(total_cost)::integer AS total_cost_sum
+    FROM ${constants.models.TREATMENT_PLAN_TABLE}
+    GROUP BY treatment_id) tp ON tp.treatment_id = trmnt.id
+  WHERE
+    pt.id = :patientId
+  GROUP BY
     usr.id, pt.emergency_contact;
   `;
 

@@ -16,6 +16,16 @@ afterAll(() => app.close());
 const asDoctor = () => api(app, p.doctor.token);
 
 describe("treatment lifecycle", () => {
+  it("returns a patient's name and phone before their first treatment at the clinic", async () => {
+    const res = await asDoctor().get(`/v1/treatments/getPatientDetailsByPatientAndClinicId/${p.patient.id}/${p.clinic.id}`);
+    expect(res.statusCode).toBe(200);
+    const data = res.json().data;
+    expect(data.fullname).toBe("Asha Patel");
+    expect(data.mobile_number).toContain(p.patient.mobile);
+    expect(Number(data.cost)).toBe(0);
+    expect(Number(data.balance)).toBe(0);
+  });
+
   it("adds a patient to treatment and maps them to the clinic", async () => {
     const res = await asDoctor().post("/v1/treatments", {
       clinic_id: p.clinic.id,
@@ -29,6 +39,16 @@ describe("treatment lifecycle", () => {
     );
     expect(t.status).toBe("active");
     treatmentId = t.id;
+  });
+
+  it("returns status, start date and patient on the treatment detail", async () => {
+    const res = await asDoctor().get(`/v1/treatments/${treatmentId}`);
+    expect(res.statusCode).toBe(200);
+    const data = res.json().data;
+    expect(data.status).toBe("active");
+    expect(data.patient_id).toBe(p.patient.id);
+    expect(data.clinic_id).toBe(p.clinic.id);
+    expect(data.created_at).toBeTruthy();
   });
 
   it("does not open a second active treatment for the same service", async () => {
