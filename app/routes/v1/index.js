@@ -50,6 +50,18 @@ import scheduleRoutes from "../../api/schedule/routes.js";
 import patientMessagesRoutes from "../../api/patient-messages/routes.js";
 import inventoryRoutes from "../../api/inventory/routes.js";
 import labRoutes from "../../api/lab/routes.js";
+import dentalChartRoutes from "../../api/dental-chart/routes.js";
+import perioChartRoutes from "../../api/perio-chart/routes.js";
+import dataImportRoutes from "../../api/data-import/routes.js";
+import medicineRoutes from "../../api/medicine/routes.js";
+import planApprovalRoutes from "../../api/plan-approval/routes.js";
+import followUpRoutes from "../../api/follow-up/routes.js";
+import patientProfileRoutes from "../../api/patient-profile/routes.js";
+import clinicReportRoutes from "../../api/clinic-report/routes.js";
+import printRoutes from "../../api/print/routes.js";
+import consentRoutes from "../../api/consent/routes.js";
+import securityRoutes from "../../api/security/routes.js";
+import attendanceRoutes from "../../api/attendance/routes.js";
 import emailRoutes from "../../api/email/routes.js";
 
 export default async function routes(fastify, options) {
@@ -117,5 +129,17 @@ export default async function routes(fastify, options) {
   fastify.register(patientMessagesRoutes, { prefix: "patient-messages" });
   fastify.register(inventoryRoutes, { prefix: "inventory" });
   fastify.register(labRoutes, { prefix: "lab" });
+  fastify.register(dentalChartRoutes, { prefix: "dental-chart" });
+  fastify.register(perioChartRoutes, { prefix: "perio-charts" });
+  fastify.register(dataImportRoutes, { prefix: "data-import" });
+  fastify.register(medicineRoutes, { prefix: "medicines" });
+  fastify.register(planApprovalRoutes, { prefix: "plan-approvals" });
+  fastify.register(followUpRoutes, { prefix: "follow-ups" });
+  fastify.register(patientProfileRoutes, { prefix: "patient-profile" });
+  fastify.register(clinicReportRoutes, { prefix: "clinic-reports" });
+  fastify.register(printRoutes, { prefix: "print" });
+  fastify.register(consentRoutes, { prefix: "consents" });
+  fastify.register(securityRoutes, { prefix: "security" });
+  fastify.register(attendanceRoutes, { prefix: "attendance" });
   fastify.register(emailRoutes, { prefix: "email" });
 }

@@ -45,6 +45,18 @@ const init = async (sequelize) => {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
+      // Amount knocked off; total_cost is what is charged after it.
+      discount: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
+      approved_at: {
+        type: DataTypes.DATE,
+      },
+      approval_id: {
+        type: DataTypes.UUID,
+      },
       notes: {
         type: DataTypes.JSONB,
         defaultValue: [],
@@ -83,6 +95,7 @@ const create = async (req, { transaction }) => {
       radiographic_diagnosis: req.body.radiographic_diagnosis,
       affected_tooths: req.body.affected_tooths,
       total_cost: req.body.total_cost,
+      discount: req.body.discount ?? 0,
       notes: req.body.notes,
       added_by: req.user_data.id,
     },
@@ -121,6 +134,7 @@ const update = async (req, id, { transaction }) => {
       radiographic_diagnosis: req.body.radiographic_diagnosis,
       affected_tooths: req.body.affected_tooths,
       total_cost: req.body.total_cost,
+      discount: req.body.discount,
       notes: req.body.notes,
     },
     {

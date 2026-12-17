@@ -167,6 +167,9 @@ const config = Object.freeze({
   default_phone_region: env.DEFAULT_PHONE_REGION.toUpperCase(),
   clinic_timezone: env.CLINIC_TIMEZONE,
   app_url: (env.APP_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  // Fastify trustProxy: a hop count ("2") or comma-separated proxy addresses.
+  // Needed for the real client IP behind nginx (attendance, IP allow-lists).
+  trust_proxy: !env.TRUST_PROXY ? false : /^\d+$/.test(env.TRUST_PROXY) ? Number(env.TRUST_PROXY) : env.TRUST_PROXY.split(",").map((s) => s.trim()),
   api_url: (env.API_URL ?? `http://localhost:${env.PORT}/v1`).replace(/\/$/, ""),
   form_token_secret: env.FORM_TOKEN_SECRET || `form-token:${env.JWT_SECRET}`,
   turnstile: { site_key: env.TURNSTILE_SITE_KEY, secret_key: env.TURNSTILE_SECRET_KEY },

@@ -102,6 +102,7 @@ export const treatmentPlanSchema = z.object({
     .uuid()
     .min(1, { message: "Treatment ID is required." }),
   total_cost: z.number().optional().default(0),
+  discount: z.number().int().min(0, "Discount can't be negative.").optional(),
   notes: z.array(
     z.object({ note: z.string({ required_error: "Note is required." }) }),
   ),
@@ -176,10 +177,10 @@ export const treatmentPrescriptionSchema = z.object({
           .number()
           .int()
           .positive("Tablet amount must be a positive integer. Example: 2"),
-        frequency: z.enum(["morning", "afternoon", "evening"], {
+        frequency: z.enum(["1-0-0", "0-0-1", "1-0-1", "1-1-1", "0-1-0", "1-1-1-1", "sos", "stat", "morning", "afternoon", "evening"], {
           required_error: "Frequency is required. Example: 'morning'",
           invalid_type_error:
-            "Frequency must be one of: 'morning', 'afternoon', 'evening'.",
+            "Pick when to take it, e.g. 1-0-1.",
         }),
         duration: z
           .number()

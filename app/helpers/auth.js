@@ -7,6 +7,8 @@ import jwt from "jsonwebtoken";
 // Tokens carry only identifiers: { sub: user id, role, ver, typ }.
 // `ver` must match users.token_version, so bumping it revokes every token.
 
+import { signInAllowed } from "../api/security/service.js";
+
 const SENSITIVE_FIELDS = ["password", "reset_password_token", "confirmation_token"];
 
 export function sanitizeUser(user) {
@@ -105,7 +107,7 @@ const verifyRefreshToken = async (req, res) => {
     : legacyAllowed() && decoded.user?.username
       ? await table.UserModel.getByUsername(null, decoded)
       : null;
-  if (!user || !user.is_active) {
+  if (!user || !user.is_active || !(await signInAllowed(user, req.ip))) {
     return res
       .code(401)
       .send({ status: false, message: "Invalid refresh token or a refresh token is expired" });

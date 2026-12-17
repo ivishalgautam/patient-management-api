@@ -4,6 +4,7 @@ import { beginTransaction } from "../../db/transaction.js";
 import table from "../../db/models.js";
 import { cleanupFiles } from "../../utils/file-storage.js";
 import { credentialGenerator } from "../../helpers/credential-generator.js";
+import crypto from "crypto";
 import hash from "../../lib/encryption/index.js";
 import authToken from "../../helpers/auth.js";
 import { resolvePracticeForPatient } from "../../lib/practice.js";
@@ -333,6 +334,50 @@ const getMyPatients = async (req, res) => {
 };
 
 
+// Patient self-service account deletion (App Store guideline 5.1.1(v)).
+// The login is destroyed: credentials scrambled, profile photo removed,
+// account soft-deleted and every token revoked. The clinic's treatment and
+// billing records stay with the clinic, as the published deletion policy says.
+const deleteOwnAccount = async (req, res) => {
+  const record = await table.UserModel.findAuthUserById(req.user_data.id);
+  if (!record) {
+    return res.code(404).send({ status: false, message: "User not exists" });
+  }
+  if (record.role !== "patient") {
+    return res.code(403).send({
+      status: false,
+      message: "Only patient accounts can be deleted from the app. Please contact your administrator.",
+    });
+  }
+  if (!req.body?.password || !hash.verify(req.body.password, record.password)) {
+    return res.code(400).send({
+      status: false,
+      message: "Incorrect password. Please enter a valid password",
+    });
+  }
+
+  const transaction = await beginTransaction(req);
+  try {
+    const tag = crypto.randomBytes(6).toString("hex"); // 12 chars
+    await table.UserModel.scrubCredentials(
+      record.id,
+      {
+        username: `del${tag}`,
+        password: hash.encrypt(crypto.randomBytes(32).toString("hex")),
+      },
+      { transaction },
+    );
+    await table.UserModel.softDelete(record.id, { transaction });
+    await transaction.commit();
+  } catch (error) {
+    await transaction.rollback();
+    throw error;
+  }
+
+  if (record.avatar) await cleanupFiles([record.avatar]);
+  return res.send({ status: true, message: "Your account has been deleted." });
+};
+
 export default {
   create: create,
   update: update,
@@ -341,6 +386,7 @@ export default {
   getById: getById,
   checkUsername: checkUsername,
   updatePassword: updatePassword,
+  deleteOwnAccount: deleteOwnAccount,
   getUser: getUser,
   updateStatus: updateStatus,
   getMyPatients: getMyPatients,

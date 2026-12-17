@@ -290,6 +290,15 @@ const softDelete = async (id, { transaction } = {}) => {
   await bumpTokenVersion(id, { transaction });
 };
 
+// Frees the login of a self-deleted account: a throwaway username and an
+// unknowable password, contact email and photo cleared.
+const scrubCredentials = async (id, { username, password }, { transaction } = {}) => {
+  await UserModel.update(
+    { username, password, email: "", avatar: "", reset_password_token: null },
+    { where: { id }, transaction, validate: false },
+  );
+};
+
 // Invalidates every token issued to the user.
 const bumpTokenVersion = async (id, { transaction } = {}) => {
   await UserModel.increment("token_version", { where: { id }, transaction });
@@ -434,5 +443,6 @@ export default {
   findAuthUserById: findAuthUserById,
   bumpTokenVersion: bumpTokenVersion,
   softDelete: softDelete,
+  scrubCredentials: scrubCredentials,
   bulkCreate: bulkCreate,
 };

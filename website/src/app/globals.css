@@ -4,7 +4,7 @@
 
 /* DentXCloud: calm and clinical. Light mode is enamel white with a deep
    teal ink; dark mode is a night-time surgery, deep teal with soft light.
-   One brand green (the app icon), a mint wash, and three status colours
+   One brand green (the logo's), a mint wash, and three status colours
    borrowed from the dental chart: planned (amber), watch (coral), info (sky).
    Components read these tokens and never hard-code a colour. */
 :root {
@@ -18,12 +18,12 @@
   --line: oklch(0.9 0.01 160);
   --line-strong: oklch(0.8 0.015 170);
 
-  --brand: oklch(0.52 0.12 162);
-  --brand-hover: oklch(0.47 0.12 162);
+  --brand: oklch(0.53 0.13 148);
+  --brand-hover: oklch(0.48 0.13 148);
   --brand-ink: oklch(1 0 0);
-  --brand-text: oklch(0.45 0.11 162);
-  --mint: oklch(0.95 0.04 165);
-  --mint-strong: oklch(0.88 0.08 165);
+  --brand-text: oklch(0.46 0.12 148);
+  --mint: oklch(0.955 0.04 150);
+  --mint-strong: oklch(0.88 0.08 150);
 
   --amber: oklch(0.8 0.14 75);
   --amber-wash: oklch(0.96 0.05 85);
@@ -53,12 +53,12 @@
   --line: oklch(0.3 0.02 200);
   --line-strong: oklch(0.4 0.025 195);
 
-  --brand: oklch(0.74 0.14 162);
-  --brand-hover: oklch(0.79 0.14 162);
-  --brand-ink: oklch(0.17 0.03 165);
-  --brand-text: oklch(0.8 0.13 162);
-  --mint: oklch(0.27 0.045 170);
-  --mint-strong: oklch(0.36 0.07 168);
+  --brand: oklch(0.72 0.15 148);
+  --brand-hover: oklch(0.77 0.15 148);
+  --brand-ink: oklch(0.17 0.03 150);
+  --brand-text: oklch(0.79 0.14 148);
+  --mint: oklch(0.27 0.045 152);
+  --mint-strong: oklch(0.36 0.07 150);
 
   --amber: oklch(0.78 0.13 75);
   --amber-wash: oklch(0.3 0.05 75);

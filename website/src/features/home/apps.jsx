@@ -19,7 +19,7 @@ function StaffScreen() {
     <div className="px-4 pt-4 pb-5">
       <div className="flex items-center gap-2">
         <span className="bg-brand text-brand-ink flex size-7 items-center justify-center rounded-lg">
-          <BrandMark className="w-4" />
+          <BrandMark className="w-4" white />
         </span>
         <span className="text-xs font-semibold">DentXCloud</span>
       </div>

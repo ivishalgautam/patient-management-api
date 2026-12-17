@@ -12,6 +12,7 @@ export default async function routes(fastify, options) {
     controller.updateStatus,
   );
   fastify.get("/me", {}, controller.getUser);
+  fastify.post("/me/delete-account", {}, controller.deleteOwnAccount);
   fastify.get("/", {}, controller.get);
   fastify.get("/:id", {}, controller.getById);
   fastify.get("/:id/patient-details", {}, controller.getPatientById);

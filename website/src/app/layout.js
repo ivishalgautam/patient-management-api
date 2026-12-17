@@ -35,7 +35,7 @@ export const metadata = {
     siteName: BRAND,
     type: "website",
     description: DESCRIPTION,
-    images: ["/logo.png"],
+    images: ["/icon.png"],
   },
 };
 
